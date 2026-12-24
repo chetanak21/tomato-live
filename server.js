@@ -5,9 +5,13 @@ app.use(express.json());
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', require('./auth'));
+const requireRole = require('./middleware');
+app.get('/api/me', requireRole(), (req, res) => res.json(req.user));
+app.use('/api/orders', require('./orders'));
 
 // kuthlahi error aala tari tech format
 app.use((err, req, res, next) => {
+    console.log(err);
   const status = err.status || 500;
   res.status(status).json({ error: { message: status === 500 ? 'Server error' : err.message } });
 });
