@@ -1,10 +1,24 @@
 const express = require('express');
+const db = require('./db');
 const app = express();
 app.use(express.json());
 
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok' });
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+app.use('/api/auth', require('./auth'));
+
+// kuthlahi error aala tari tech format
+app.use((err, req, res, next) => {
+  const status = err.status || 500;
+  res.status(status).json({ error: { message: status === 500 ? 'Server error' : err.message } });
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('Server chalu: ' + PORT));
+
+db.query(`CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL
+)`)
+  .then(() => app.listen(PORT, () => console.log('Server chalu: ' + PORT)))
+  .catch(e => console.log('DB error:', e.message));
