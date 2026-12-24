@@ -8,6 +8,7 @@ app.use('/api/auth', require('./auth'));
 const requireRole = require('./middleware');
 app.get('/api/me', requireRole(), (req, res) => res.json(req.user));
 app.use('/api/orders', require('./orders'));
+app.use('/api/riders', require('./riders'));
 
 // kuthlahi error aala tari tech format
 app.use((err, req, res, next) => {
