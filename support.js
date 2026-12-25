@@ -24,7 +24,7 @@ async function getOrderStatus(customerId, orderId) {
   const o = r.rows[0];
   if (!o) return { found: false };
   return { found: true, order_id: o.id, status: o.status, paid: o.paid,
-    minutes_since_order: Number(o.age), delay_reason: delayReason(o) };
+    minutes_since_order_placed: Number(o.age), delay_reason: delayReason(o) };
 }
 
 const tools = [{ type: 'function', function: {
@@ -56,20 +56,6 @@ router.post('/ask', requireRole('customer'), async (req, res) => {
   let answer;
   try {
     const messages = [
-      { role: 'system', content: 'You are Tomato support. Answer in 2 short sentences using only the tool result. Never invent status, time or rider details.' },
+      { role: 'system', content: 'You are Tomato support. Answer in 2 short sentences using only the tool result. Never invent status, time or rider details. minutes_since_order_placed is time since the order was placed, not since delivery or any other status.' },
       { role: 'user', content: question }
     ];
-    const first = await askAI(messages, 'required');   // AI tool magto
-    messages.push(first);
-    for (const call of first.tool_calls)
-      messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(data) });
-    answer = (await askAI(messages, 'none')).content;
-  } catch (e) {
-    console.log(e.message);
-  }
-  // AI band padla tari khari mahiti milte
-  answer = answer || `Order ${data.order_id} is ${data.status}. Reason: ${data.delay_reason}.`;
-  res.json({ answer, ...data });
-});
-
-module.exports = router;
