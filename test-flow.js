@@ -24,7 +24,6 @@ const login = async email =>
   const order = await call('/api/orders', { restaurant_id: 2, total: 250 }, customer,
     { 'Idempotency-Key': 'flow-' + Date.now() });
 
-  // payment provider sarkha signed webhook
   const event = { id: 'evt_' + Date.now(), type: 'payment.succeeded',
     data: { order_id: order.id, amount: 250 } };
   const t = Math.floor(Date.now() / 1000);
@@ -36,11 +35,19 @@ const login = async email =>
   await status('ACCEPTED', hotel);
   await status('READY', hotel);
 
-  await new Promise(r => setTimeout(r, 4000)); // dispatch sathi thamb
+  await new Promise(r => setTimeout(r, 4000));
   const { offers } = await call('/api/riders/3/offers', null, rider);
   const offer = offers.find(o => o.order_id === order.id);
   if (!offer) return console.log('Offer aali nahi');
   await call(`/api/riders/3/offers/${offer.offer_id}/accept`, {}, rider);
+
+  // live tracking test
+  const res = await fetch(`${URL}/api/orders/${order.id}/track`,
+    { headers: { Authorization: 'Bearer ' + customer } });
+  const reader = res.body.getReader();
+  console.log('TRACK', res.status, new TextDecoder().decode((await reader.read()).value));
+  await reader.cancel();
+
   await status('PICKED_UP', rider);
   await status('DELIVERED', rider);
 })();
