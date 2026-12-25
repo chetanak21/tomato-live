@@ -4,6 +4,7 @@ const app = express();
 app.use(express.json({ verify: (req, res, buf) => { req.rawBody = buf; } }));
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
+app.use('/docs', require('./docs'));
 app.use('/api/auth', require('./auth'));
 const requireRole = require('./middleware');
 app.get('/api/me', requireRole(), (req, res) => res.json(req.user));
