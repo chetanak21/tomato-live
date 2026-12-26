@@ -16,6 +16,7 @@ app.use('/api/payments', require('./payments'));
 app.use('/api/eval', require('./eval'));
 app.use('/api/orders', require('./track'));
 app.use('/api/support', require('./support'));
+app.use('/api/admin', require('./admin'));
 
 // kuthlahi error aala tari tech format
 app.use((err, req, res, next) => {
