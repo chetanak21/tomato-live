@@ -25,6 +25,7 @@ async function setup() {
   await db.query(`
     ALTER TABLE users ADD COLUMN IF NOT EXISTS lat DOUBLE PRECISION;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS lng DOUBLE PRECISION;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS last_tried TIMESTAMPTZ;
     CREATE TABLE IF NOT EXISTS offers (
       id SERIAL PRIMARY KEY, order_id INT NOT NULL, rider_id INT NOT NULL,
       status TEXT NOT NULL DEFAULT 'PENDING', expires_at TIMESTAMPTZ NOT NULL)`);
@@ -39,9 +40,10 @@ async function dispatch(c) {
     FROM orders o JOIN users u ON u.id = o.restaurant_id
     WHERE o.status='READY' AND o.rider_id IS NULL
       AND NOT EXISTS (SELECT 1 FROM offers p WHERE p.order_id=o.id AND p.status='PENDING')
-    ORDER BY o.id LIMIT 20`);
+    ORDER BY o.last_tried NULLS FIRST, o.id LIMIT 20`);
 
   for (const o of orders.rows) {
+    await c.query('UPDATE orders SET last_tried=now() WHERE id=$1', [o.id]);
     await c.query(`
       INSERT INTO offers (order_id, rider_id, expires_at)
       SELECT $1, r.id, now() + interval '30 seconds' FROM riders r
