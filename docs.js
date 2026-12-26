@@ -27,6 +27,9 @@ add('post', '/api/payments/webhook', 'Signed payment webhook',
 add('post', '/api/eval/actors', 'Create test actors',
   { riders: 1, restaurants: 1, customers: 1, near: { lat: 18.52, lng: 73.85 }, rider_capacity: 2 });
 
+
+add('post', '/api/support/ask', 'AI support (customer)', { question: 'Where is my order?' });
+add('get', '/api/admin/delays', 'Delayed orders with reason (admin)');  
 const spec = {
   openapi: '3.0.0',
   info: { title: 'Tomato Live API', version: '1.0.0' },
