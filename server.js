@@ -18,6 +18,7 @@ app.use('/api/orders', require('./track'));
 app.use('/api/support', require('./support'));
 app.use('/api/admin', require('./admin'));
 
+app.use((req, res) => res.status(404).json({ error: { message: 'Not found' } }));
 // kuthlahi error aala tari tech format
 app.use((err, req, res, next) => {
     console.log(err);
