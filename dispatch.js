@@ -44,15 +44,16 @@ async function dispatch(c) {
 
   for (const o of orders.rows) {
     await c.query('UPDATE orders SET last_tried=now() WHERE id=$1', [o.id]);
+    // aadhi na vicharlela rider, mag javalcha
     await c.query(`
       INSERT INTO offers (order_id, rider_id, expires_at)
       SELECT $1, r.id, now() + interval '30 seconds' FROM riders r
       WHERE r.last_seen > now() - interval '60 seconds'
-        AND NOT EXISTS (SELECT 1 FROM offers p WHERE p.order_id=$1 AND p.rider_id=r.id)
         AND (SELECT count(*) FROM orders x WHERE x.rider_id=r.id AND x.status NOT IN ('DELIVERED','CANCELLED'))
           + (SELECT count(*) FROM offers p WHERE p.rider_id=r.id AND p.status='PENDING') < r.capacity
         AND 111 * sqrt(power(r.lat - $2, 2) + power((r.lng - $3) * cos(radians($2)), 2)) <= 5
-      ORDER BY power(r.lat - $2, 2) + power((r.lng - $3) * cos(radians($2)), 2)
+      ORDER BY (SELECT count(*) FROM offers p WHERE p.order_id=$1 AND p.rider_id=r.id),
+        power(r.lat - $2, 2) + power((r.lng - $3) * cos(radians($2)), 2)
       LIMIT 1`, [o.id, o.lat, o.lng]);
   }
 }
